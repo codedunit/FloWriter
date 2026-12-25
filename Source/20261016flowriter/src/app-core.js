@@ -73,6 +73,8 @@ function cursiveSVG(text, { xh = 12, stroke = 2.2, cls = '' } = {}){
   return `<svg class="${cls}" viewBox="0 0 ${w.toFixed(0)} ${h.toFixed(0)}" role="img" aria-label="${esc(text)}"><path d="${d}" stroke-width="${stroke}"/></svg>`;
 }
 const wordmark = () => cursiveSVG('FloWriter', { xh: 11, stroke: 2.4, cls: 'wordmark' });
+// Students show as their bird (see birds.js); everyone else as initials.
+const avatar = (u, style = '') => `<span class="avatar${u.role === 'student' ? ' b' : ''}"${style ? ` style="${style}"` : ''} aria-hidden="true">${u.role === 'student' ? bird(birdFor(u)) : esc(initials(u))}</span>`;
 
 // ---------- state + session ----------
 const state = { user: null, teach: { range: 7, chartClass: 'all' }, lessonDraft: null, launch: null };
@@ -99,6 +101,7 @@ function render(){
   const body = r.view(q);
   if (body == null) return;
   $('#app').innerHTML = r.bare ? body : appFrame(r.nav, body);
+  $$('.hero, .auth').forEach(el => el.insertAdjacentHTML('afterbegin', sky(el.matches('.hero') ? 6 : 4, 5))); // clouds drift across the sky
   document.title = (r.title ? (typeof r.title === 'function' ? r.title(q) : r.title) + ' · ' : '') + 'FloWriter';
   r.after && r.after(q);
   mountCharts();
@@ -115,10 +118,10 @@ function appFrame(nav, body){
   const items = T ? [['dashboard', 'Dashboard', IC.dash], ['classes', 'Classes', IC.users], ['lessons', 'Lessons', IC.book], ['songs', 'Song library', IC.music], ...(u.admin ? [['admin', 'Pilot admin', IC.shield]] : []), ['account', 'My account', IC.gear]]
                   : [['home', 'My lessons', IC.home], ['progress', 'My progress', IC.chart]];
   const role = T ? 'Teacher' : (classById(u.classId) || {}).name || 'Student';
-  return `<div class="app">
+  return `<div class="app" data-role="${u.role}">
     <aside class="rail"><a class="brand" href="#/${home(u)}" aria-label="FloWriter home" style="color:var(--rail-ink)">${wordmark()}</a>
       <nav aria-label="Main">${items.map(([id, l, ic]) => `<a class="nav" href="#/${id}" ${nav === id ? 'aria-current="page"' : ''}>${ic}${l}</a>`).join('')}</nav>
-      <div class="foot">${T ? `<b>Pilot</b> · ${esc(u.school || 'Your school')}` : 'Write to the beat!'}</div></aside>
+      <div class="foot">${T ? `<b>Pilot</b> · ${esc(u.school || 'Your school')}` : `${bird(birdFor(u), { mood: 'wink' })}Write to the beat!`}</div></aside>
     <div style="min-width:0">
       ${api.demo ? `<div class="demo-band">Demo build: sample class data, saved only in this browser. <button type="button" data-act="reset-demo">Reset demo data</button></div>` : ''}
       <header class="top">
@@ -127,7 +130,7 @@ function appFrame(nav, body){
         <button class="icon-btn" type="button" data-act="theme" aria-label="Switch light or dark mode">${currentTheme() === 'dark' ? IC.sun : IC.moon}</button>
         <span class="pill" id="saveState" hidden role="status"></span>
         ${T ? `<button class="btn sm" type="button" data-act="feedback">${IC.flag} Feedback</button>` : ''}
-        <div class="who"><span class="avatar" aria-hidden="true">${esc(initials(u))}</span><div><div class="nm">${esc(u.name)}</div><div class="rl">${esc(T ? 'Teacher' : '@' + u.username)}</div></div></div>
+        <div class="who">${avatar(u)}<div><div class="nm">${esc(u.name)}</div><div class="rl">${esc(T ? 'Teacher' : '@' + u.username)}</div></div></div>
         ${T ? `<button class="icon-btn" type="button" data-act="logout" aria-label="Log out" title="Log out">${IC.out}</button>` : `<button class="btn sm" type="button" data-act="logout">${IC.out} Switch student</button>`}
       </header>
       <main class="main" id="main">${body}</main>

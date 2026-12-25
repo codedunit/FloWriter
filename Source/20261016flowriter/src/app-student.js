@@ -8,14 +8,23 @@ route('home', { auth: 'student', nav: 'home', title: 'My lessons' }, () => {
     <div class="field"><label for="sjCode">Class code</label><input class="input mono" id="sjCode" name="code" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.2em;text-transform:uppercase"></div><p class="form-error" role="alert"></p><button class="btn primary lg" type="submit" style="align-self:flex-start">Join the class</button></form>`;
   const items = lessonsForStudent(u).map(l => ({ l, p: progress(u.id, l.id) }));
   items.forEach(x => { x.lock = lessonLocked(u, x.l); });
-  const todo = items.filter(x => !x.p.done).sort((a, b) => (!!a.lock - !!b.lock) || (b.p.started - a.p.started) || ((a.l.due || 9e15) - (b.l.due || 9e15))), done = items.filter(x => x.p.done).reverse();
+  const todo = items.filter(x => !x.p.done).sort((a, b) => (!!a.lock - !!b.lock) || (b.p.started - a.p.started) || ((a.l.due || 9e15) - (b.l.due || 9e15)));
   const next = todo.find(x => !x.lock), cal = activityCalendar(DB.attempts.filter(a => a.userId === u.id));
   const wk = studentStats(u.id, Date.now() - 7 * DAY);
   const stepTxt = p => p.check ? 'Handwriting check · no music, one try' : p.step === 0 ? 'Start with the demo' : p.step === 1 ? 'Next: practice with the music' : 'Next: take the test';
-  const row = ({ l, p, lock }) => lock
-    ? `<div class="lrow" style="opacity:.6;box-shadow:none"><span class="thumb" style="${l.theme ? `background-image:url(${themeImg(l.theme)})` : ''}"></span><span><b>${esc(l.title)}</b><small>Opens after you finish “${esc(lock.title)}”</small></span><span></span><span class="pill">${IC.lock} Locked</span></div>`
-    : `<a class="lrow" href="#/lesson?id=${l.id}"><span class="thumb" style="${l.theme ? `background-image:url(${themeImg(l.theme)})` : ''}"></span><span><b>${esc(l.title)}</b><small>${p.done ? `Done · ${p.check ? 'check' : 'test'} ${pct(p.test.score)}` : esc(stepTxt(p))}${l.due && !p.done ? ' · ' + relDue(l.due) : ''}</small></span>${p.check ? '<span class="pill warn">Check</span>' : stepsMini(p)}${p.done ? scorePill(p.test.score) : `<span class="btn sm primary">${p.started ? 'Continue' : 'Start'}</span>`}</a>`;
-  return `<div class="page-title"><div><p class="eyebrow">${esc(c.name)}</p><h1>Hi, ${esc(firstName(u))}!</h1></div>${cal.weeks ? `<span class="streak">${IC.bolt.replace('<svg', '<svg style="width:14px;height:14px"')}${cal.weeks} week streak</span>` : ''}</div>
+  // Stars: one for each finished step (demo, practice, test). A handwriting check is a single star.
+  const starsOf = p => p.check ? [!!p.test] : [!!p.demo, !!p.practice, !!p.test];
+  const earned = items.reduce((n, x) => n + starsOf(x.p).filter(Boolean).length, 0), possible = items.reduce((n, x) => n + starsOf(x.p).length, 0);
+  // The quest path: every lesson in order as a stop on a winding trail. The student's bird waits at the next stop.
+  const ROW = 108, XS = [20, 44, 68, 44], at = i => [XS[i % 4], i * ROW + 38]; // stop i: x in % of the width, y in px
+  const trail = items.map((_, i) => { const [x, y] = at(i); if (!i) return `M${x} ${y}`; const [px, py] = at(i - 1); return `C${px} ${py + ROW / 2} ${x} ${y - ROW / 2} ${x} ${y}`; }).join('');
+  const stop = (x, i) => { const { l, p, lock } = x, [px, py] = at(i), now = x === next, cls = (lock ? 'lock' : p.done ? 'done' : now ? 'now' : 'todo') + (px > 60 ? ' flip' : '');
+    const pos = `${px > 60 ? `right:${100 - px}` : `left:${px}`}%;top:${py - 38}px;--i:${i}`; // a stop on the right half hangs its label to the left; --i staggers the pop-in
+    const inner = `<span class="orb">${lock ? IC.lock : p.done ? IC.check : now ? IC.play : i + 1}${now ? `<span class="buddy">${bird(birdFor(u))}</span>` : ''}</span>
+      <span class="qlabel"><b>${esc(l.title)}</b><span class="stars">${starsOf(p).map(star).join('')}</span><small>${lock ? `Opens after “${esc(lock.title)}”` : p.done ? `Done · ${p.check ? 'check' : 'test'} ${pct(p.test.score)}` : esc(stepTxt(p)) + (l.due ? ' · ' + relDue(l.due) : '')}</small></span>`;
+    return lock ? `<div class="qnode ${cls}" style="${pos}">${inner}</div>` : `<a class="qnode ${cls}" href="#/lesson?id=${l.id}" style="${pos}">${inner}</a>`; };
+  return `<div class="page-title"><div class="row" style="gap:16px;flex-wrap:nowrap"><span class="hello-bird">${bird(birdFor(u), { hold: 'quill', mood: 'happy' })}</span><div><p class="eyebrow">${esc(c.name)}</p><h1>Hi, ${esc(firstName(u))}!</h1></div></div>
+    <div class="game-hud"><span>${star(true)}${earned} / ${possible} stars</span>${cal.weeks ? `<span>${IC.bolt}${cal.weeks} week streak</span>` : ''}</div></div>
   <div class="two-col">
     <div class="stack">
       ${next ? `<div class="card up-next"><div class="side"><p class="eyebrow">Up next</p><h2 style="font-size:24px">${esc(next.l.title)}</h2>
@@ -23,8 +32,8 @@ route('home', { auth: 'student', nav: 'home', title: 'My lessons' }, () => {
           <a class="btn primary lg" href="#/lesson?id=${next.l.id}">${IC.play} ${next.p.started ? 'Keep going' : 'Start the lesson'}</a></div>
         <div class="pv" style="${next.l.theme ? `background-image:url(${themeImg(next.l.theme)})` : ''}"><canvas id="nextCv" data-text="${esc(next.l.text)}"></canvas></div></div>`
         : `<div class="banner ok"><span class="big">${IC.check}</span><div><b>You’re all caught up.</b><div class="note">New lessons from ${esc(t ? t.name : 'your teacher')} show up here.</div></div></div>`}
-      ${todo.filter(x => x !== next).length ? `<div class="sec-head"><h2><span class="ico">${IC.book}</span>To do</h2></div><div class="lesson-list">${todo.filter(x => x !== next).map(row).join('')}</div>` : ''}
-      ${done.length ? `<div class="sec-head"><h2><span class="ico">${IC.check}</span>Finished</h2></div><div class="lesson-list">${done.map(row).join('')}</div>` : ''}
+      ${items.length ? `<div class="sec-head"><h2><span class="ico">${IC.flag}</span>My quest</h2></div>
+        <div class="quest" style="height:${items.length * ROW}px"><svg class="trail" viewBox="0 0 100 ${items.length * ROW}" preserveAspectRatio="none" aria-hidden="true"><path d="${trail}"/></svg>${items.map(stop).join('')}</div>` : ''}
     </div>
     <div class="stack">
       ${c.message ? `<div class="msg-card"><small>Message from ${esc(t ? t.name : 'your teacher')}</small><p class="q">${esc(c.message)}</p></div>` : ''}

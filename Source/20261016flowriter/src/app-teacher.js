@@ -74,7 +74,7 @@ route('dashboard', { auth: 'teacher', nav: 'dashboard', title: 'Dashboard' }, ()
     ${awards(d, today - R, today)}
     <div class="two-col">
       <div class="card"><div class="card-head"><h2>Could use a hand</h2><span class="note">Last 30 days</span></div>
-        ${hand.length ? `<div class="stack" style="gap:10px">${hand.map(({ k, why }) => `<a href="#/student?id=${k.id}" class="row" style="text-decoration:none;color:inherit;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px"><span class="row"><span class="avatar">${esc(initials(k))}</span><b>${esc(k.name)}</b></span><span class="row" style="gap:6px">${why.join('')}</span></a>`).join('')}</div>` : '<p class="note">Nobody is behind or struggling right now.</p>'}</div>
+        ${hand.length ? `<div class="stack" style="gap:10px">${hand.map(({ k, why }) => `<a href="#/student?id=${k.id}" class="row" style="text-decoration:none;color:inherit;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px"><span class="row">${avatar(k)}<b>${esc(k.name)}</b></span><span class="row" style="gap:6px">${why.join('')}</span></a>`).join('')}</div>` : '<p class="note">Nobody is behind or struggling right now.</p>'}</div>
       <div class="card"><div class="card-head"><h2>Hardest letters</h2><span class="note">Average test score per letter</span></div>${letterGrid(letters, 8)}
         ${letters.length ? `<button class="btn sm" style="margin-top:14px" type="button" data-act="review-lesson" data-letters="${esc(letters.slice(0, 4).map(l => l.ch).join(''))}" data-class="${T.chartClass === 'all' ? (cls[0] || {}).id || '' : T.chartClass}">${IC.plus} Make a review lesson for these letters</button>` : ''}</div>
     </div>`;
@@ -93,7 +93,7 @@ document.addEventListener('input', e => {
   const ids = new Set(myClasses(true).map(c => c.id));
   const kids = DB.users.filter(u => u.role === 'student' && ids.has(u.classId) && (u.name.toLowerCase().includes(q) || u.username.includes(q))).slice(0, 6);
   const ls = DB.lessons.filter(l => ids.has(l.classId) && l.title.toLowerCase().includes(q)).slice(0, 4);
-  box.innerHTML = [...kids.map(k => `<a href="#/student?id=${k.id}"><span class="avatar" style="width:26px;height:26px;font-size:11px">${esc(initials(k))}</span>${esc(k.name)} <small>${esc((classById(k.classId) || {}).name)}</small></a>`), ...ls.map(l => `<a href="#/lesson-edit?id=${l.id}">${IC.book}${esc(l.title)} <small>${esc((classById(l.classId) || {}).name)}</small></a>`)].join('') || '<a>No matches</a>';
+  box.innerHTML = [...kids.map(k => `<a href="#/student?id=${k.id}">${avatar(k, 'width:26px;height:26px;font-size:11px')}${esc(k.name)} <small>${esc((classById(k.classId) || {}).name)}</small></a>`), ...ls.map(l => `<a href="#/lesson-edit?id=${l.id}">${IC.book}${esc(l.title)} <small>${esc((classById(l.classId) || {}).name)}</small></a>`)].join('') || '<a>No matches</a>';
   box.hidden = false;
 });
 document.addEventListener('click', e => { const box = $('#qres'); if (box && !e.target.closest('.search')) box.hidden = true; });
@@ -151,7 +151,7 @@ route('class', { auth: 'teacher', nav: 'classes', title: q => (classById(q.get('
       <div class="row"><button class="btn" type="button" data-act="add-students" data-id="${c.id}">${IC.plus} Add students</button><button class="btn" type="button" data-act="login-cards" data-id="${c.id}">${IC.users} Login cards</button><button class="btn" type="button" data-act="export-class" data-id="${c.id}">${IC.download} Export CSV</button></div></div>
     <div class="table-wrap"><table class="t"><thead><tr><th>Student</th><th>Last active</th><th>Lessons done</th><th>Current lesson</th><th>Avg test</th><th>Practice (7 days)</th><th></th></tr></thead><tbody>${kids.map(k => {
       const mine = lessonsForStudent(k), pr = mine.map(l => ({ l, p: progress(k.id, l.id) })), done = pr.filter(x => x.p.done).length, curL = pr.find(x => !x.p.done), st = studentStats(k.id), wk = studentStats(k.id, Date.now() - 7 * DAY);
-      return `<tr class="click" data-act="nav" data-to="student?id=${k.id}" tabindex="0"><td><div class="name-cell"><span class="avatar">${esc(initials(k))}</span><span><b>${esc(k.name)}</b><small class="mono">@${esc(k.username)}</small></span></div></td><td>${fmtAgo(k.lastSeen)}</td>
+      return `<tr class="click" data-act="nav" data-to="student?id=${k.id}" tabindex="0"><td><div class="name-cell">${avatar(k)}<span><b>${esc(k.name)}</b><small class="mono">@${esc(k.username)}</small></span></div></td><td>${fmtAgo(k.lastSeen)}</td>
         <td><div class="minibar"><span class="bar"><i style="width:${mine.length ? done / mine.length * 100 : 0}%"></i></span><span class="num note">${done}/${mine.length}</span></div></td>
         <td>${curL ? `<div class="row" style="gap:8px;flex-wrap:nowrap">${stepsMini(curL.p)}<span class="note" style="font-weight:700">${esc(curL.l.title)}</span></div>` : '<span class="pill ok">All done</span>'}</td>
         <td>${scorePill(st.avgTest)}</td><td class="num">${fmtMin(wk.seconds)}</td>
@@ -208,7 +208,7 @@ route('student', { auth: 'teacher', nav: 'classes', title: q => nameOf(q.get('id
   const done = pr.filter(x => x.p.done).length;
   const cmp = (good, label, val) => `<div class="cmp ${good == null ? '' : good ? 'good' : 'weak'}"><span>Class avg: <b>${val}</b></span><span class="muted">${label}</span></div>`;
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/classes">Classes</a><span>›</span>${c ? `<a href="#/class?id=${c.id}&tab=students">${esc(c.name)}</a><span>›</span>` : ''}<span style="color:var(--ink)">${esc(k.name)}</span></nav>
-  <div class="page-title"><div class="row"><span class="avatar" style="width:48px;height:48px;font-size:19px">${esc(initials(k))}</span><h1>${esc(k.name)}</h1></div>
+  <div class="page-title"><div class="row">${avatar(k, 'width:48px;height:48px;font-size:19px')}<h1>${esc(k.name)}</h1></div>
     <div class="row"><button class="btn" type="button" data-act="reset-pw" data-id="${k.id}">${IC.lock} New password</button><button class="btn" type="button" data-act="move-student" data-id="${k.id}">${IC.arrow} Move</button><button class="btn danger" type="button" data-act="remove-student" data-id="${k.id}">Remove</button><button class="btn danger" type="button" data-act="delete-student" data-id="${k.id}">${IC.trash} Delete</button>
     <a class="icon-btn" ${prevK ? `href="#/student?id=${prevK.id}"` : 'aria-disabled="true" style="opacity:.4"'} aria-label="Previous student">${IC.left}</a><a class="icon-btn" ${nextK ? `href="#/student?id=${nextK.id}"` : 'aria-disabled="true" style="opacity:.4"'} aria-label="Next student">${IC.right}</a></div></div>
   <div class="grid" style="grid-template-columns:minmax(0,.8fr) minmax(0,2fr);align-items:start" id="stuTop">

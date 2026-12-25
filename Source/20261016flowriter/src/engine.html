@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --paper:#F5F8F8; --surface:#FFFFFF; --sheet:#FDFEFE;
-  --ink:#0B0F10; --muted:#4A5A5C; --line:#E1E8E8;
+  --paper:#A9E5F2; --surface:#FBF1DE; --sheet:#FFFDF8;
+  --ink:#1D2733; --muted:#56616D; --line:#E4D2AD;
   --rule:#9CC3C7; --rule-soft:#D3E6E8; --margin:#EDB0B0;
   --accent:#E8930C; --accent-ink:#8A5300; --accent-wash:rgba(232,147,12,.16);
   --graphite:#2A3436; --ok:#17915F; --bad:#D63A32; --missed:#9AA3B8;
@@ -22,8 +22,8 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#060909; --surface:#0E1718; --sheet:#0C1415;
-    --ink:#F2F6F6; --muted:#A2B4B5; --line:#1D2E30;
+    --paper:#131C4A; --surface:#232D5C; --sheet:#1E2752;
+    --ink:#FDF3DF; --muted:#B7BFDC; --line:#3A4680;
     --rule:#2F5A5F; --rule-soft:#173235; --margin:#6E3444;
     --accent:#FFB42E; --accent-ink:#FFCB6B; --accent-wash:rgba(255,180,46,.16);
     --graphite:#D6E2E3; --ok:#3CCB8E; --bad:#FF6B61; --missed:#5D7072;
@@ -31,8 +31,8 @@
   }
 }
 :root[data-theme="dark"]{
-  --paper:#060909; --surface:#0E1718; --sheet:#0C1415;
-  --ink:#F2F6F6; --muted:#A2B4B5; --line:#1D2E30;
+  --paper:#131C4A; --surface:#232D5C; --sheet:#1E2752;
+  --ink:#FDF3DF; --muted:#B7BFDC; --line:#3A4680;
   --rule:#2F5A5F; --rule-soft:#173235; --margin:#6E3444;
   --accent:#FFB42E; --accent-ink:#FFCB6B; --accent-wash:rgba(255,180,46,.16);
   --graphite:#D6E2E3; --ok:#3CCB8E; --bad:#FF6B61; --missed:#5D7072;
@@ -378,6 +378,10 @@ body:not(.pilot) .sound-ctl{display:none}
 body.pilot #view-write>.view-head .eyebrow,body.pilot #lessonTitle{display:none}
 body.pilot .wrap{padding-block:8px 24px;padding-inline:0}
 .mode:disabled:not(.running){opacity:.55;cursor:not-allowed}
+body.pilot .btn,body.pilot .sound-ctl button{background:linear-gradient(#fff,#e9edf2);color:#1d2733;border:2.5px solid #1d2733;border-radius:12px;padding:8px 16px 11px;box-shadow:inset 0 -4px 0 rgba(29,39,51,.16),0 3px 0 #1d2733;transition:transform .08s,box-shadow .08s}
+body.pilot .btn:active,body.pilot .sound-ctl button:active{transform:translateY(3px);box-shadow:inset 0 -1px 0 rgba(29,39,51,.16),0 0 0 #1d2733}
+body.pilot .btn.primary{background:linear-gradient(#ff4a3d,#e0000a);color:#fff}
+body.pilot .stage{border:3px solid #1d2733;box-shadow:0 6px 0 rgba(29,39,51,.45);border-radius:18px}
 .cell.rest.lift .ch{color:var(--accent-ink)}
 
 
@@ -888,6 +892,7 @@ function render(){
     cx.beginPath(); cx.fillStyle=hollow?C.sheet:C.accent; cx.arc(X(pt[0]),Y(pt[1]),7,0,Math.PI*2); cx.fill();
     cx.beginPath(); cx.strokeStyle=hollow?C.accent:C.sheet; cx.lineWidth=2; cx.arc(X(pt[0]),Y(pt[1]),7,0,Math.PI*2); cx.stroke();
     const px=X(pt[0]), py=Y(pt[1]);
+    if(S.mode==='demo'&&!resting) drawQuill(px,py);
     if(resting){
       // closing ring: shrinks onto the start point and lands exactly on the beat the next word begins
       const gap=s.gap||S.rest, remaining=Math.max(0,s.b0-S.beat), frac=Math.min(1,remaining/Math.max(1,gap));
@@ -943,6 +948,15 @@ function drawLabel(i,hot){
   cx.beginPath(); cx.fillStyle=hot?C.accent:C.sheet; cx.strokeStyle=hot?C.accent:C.ink; cx.lineWidth=1.2; cx.arc(bx,by,10,0,Math.PI*2); cx.fill(); cx.stroke();
   cx.fillStyle=hot?'#231500':C.ink; cx.font='500 11px "DM Mono", ui-monospace, monospace'; cx.textAlign='center'; cx.textBaseline='middle';
   cx.fillText(String(s.si+1),bx,by+.5);
+}
+// Demo: the pen that writes is a feather quill (the app's birds write with one). Nib on the pacing dot, leaning right.
+const QUILL={vane:new Path2D('M0 0C-11-12-12-40 0-62C12-40 11-12 0 0Z'),spine:new Path2D('M0 9V-50'),barbs:new Path2D('M0-14l-6-5M0-26l-7-5M0-38l-6-5M0-14l6-5M0-26l7-5M0-38l6-5')};
+function drawQuill(x,y){
+  const k=Math.max(1,scale/38);
+  cx.save(); cx.translate(x,y); cx.rotate(.42); cx.scale(k,k); cx.translate(0,-9); cx.setLineDash([]);
+  cx.strokeStyle='#fff'; cx.lineWidth=6; cx.stroke(QUILL.vane); cx.stroke(QUILL.spine); // light rim so it reads on dark boards
+  cx.fillStyle='#FF8DC0'; cx.fill(QUILL.vane); cx.strokeStyle='#1C1A33'; cx.lineWidth=3; cx.stroke(QUILL.vane); cx.stroke(QUILL.spine);
+  cx.lineWidth=1.6; cx.stroke(QUILL.barbs); cx.restore();
 }
 function drawInk(){
   const P=S.points; if(!P.length) return;

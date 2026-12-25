@@ -11,7 +11,9 @@ function siteHeader(){
   </nav></header>`;
 }
 function siteFooter(){
-  return `<footer class="site-foot"><div class="wrap"><span style="color:var(--blue-ink)">${cursiveSVG('FloWriter', { xh: 8, stroke: 2, cls: 'wordmark' })}</span>
+  // the flock stands on the green hills at the foot of the page
+  return `<div class="wire" aria-hidden="true">${BIRD_KINDS.map((k, i) => bird(k, { mood: ['', 'happy', '', 'wink'][i % 4] })).join('')}</div>
+  <footer class="site-foot"><div class="wrap"><span>${cursiveSVG('FloWriter', { xh: 8, stroke: 2, cls: 'wordmark' })}</span>
     <span>Cursive written to the beat.</span><a href="#/privacy">Student privacy</a>${SITE.contact ? `<span>Contact: <span class="mono">${esc(SITE.contact)}</span></span>` : ''}<span class="spacer"></span><span>Pilot edition · ${new Date().getFullYear()}</span></div></footer>`;
 }
 ACT.jump = (t, e) => { e.preventDefault(); if (parseHash().path !== '') { go(''); setTimeout(() => { const el = document.getElementById(t.dataset.to); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); return; } const el = document.getElementById(t.dataset.to); el && el.scrollIntoView({ behavior: 'smooth' }); };
@@ -29,37 +31,37 @@ route('', { bare: true }, () => {
   const team = SITE.team || [];
   return `${siteHeader()}
   <section class="ink-intro" id="inkIntro" aria-label="FloWriter: cursive written to the beat"><div class="ink-stage">
-    <canvas id="inkCanvas" aria-hidden="true"></canvas>
+    ${sky(6, 9, 'part')}<canvas id="inkCanvas" aria-hidden="true"></canvas>
     <div class="ink-copy"><div class="ink-hint" id="inkHint"><p class="eyebrow">Cursive handwriting × rhythm</p><b>Scroll to write</b><span class="ink-cue" aria-hidden="true"></span></div>
-      <p class="ink-tag" id="inkTag" style="opacity:0">Cursive, written to the <em>beat</em>.</p></div>
+      <p class="ink-tag" id="inkTag" style="opacity:0">${bird('jay', { hold: 'quill' })}<span>Cursive, written to the <em>beat</em>.</span></p></div>
   </div></section>
   <section class="hero"><div class="wrap">
-    <div>
-      <p class="eyebrow">Cursive handwriting × rhythm</p>
-      <h1>Every stroke of cursive lands on a <em>beat</em>.</h1>
-      <p class="lead">FloWriter is a classroom cursive program that plays like a rhythm game. Students trace each letter stroke by stroke, in time with the music, and teachers see exactly which letters each child is still learning.</p>
-      <div class="ctas"><a class="btn primary lg" href="#/signup">Start a class</a><a class="btn lg" href="#/join">Join with a class code</a></div>
-      <p class="sub">Or <a href="#/try">try a lesson</a> without an account.</p>
-    </div>
-    <div class="paper" id="heroPaper"><canvas id="heroCanvas" aria-label="The word music written in cursive, one stroke per beat"></canvas>
-      <div class="hud"><span id="heroHud">Count-in</span><span class="row" style="gap:12px"><span class="metro-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="btn sm" type="button" data-act="hero-sound" id="heroSound">${IC.music} Hear the beat</button></span></div></div>
+    <span class="doodle d1">${feather('#ff8dc0')}</span><span class="doodle d2">${feather('#4cc3f0')}</span><span class="doodle d3">${feather('#ffc93c')}</span><span class="doodle d4">${SPARKLE}</span>
+    <p class="eyebrow">Cursive handwriting × rhythm</p>
+    <h1 aria-label="Every stroke of cursive lands on a beat.">Every <span style="white-space:nowrap">str<span class="o-bird">${bird('chick')}</span>ke</span> of cursive lands on a <em>beat</em>.</h1>
+    <p class="lead">FloWriter is a classroom cursive program that plays like a rhythm game. Students trace each letter stroke by stroke, in time with the music, and teachers see exactly which letters each child is still learning.</p>
+    <div class="ctas"><a class="btn primary lg" href="#/signup">Start a class</a><a class="btn lg" href="#/join">Join with a class code</a></div>
+    <p class="sub">Or <a href="#/try">try a lesson</a> without an account.</p>
+    <div class="stage-wrap"><span class="perch">${bird('jay', { hold: 'quill' })}</span><span class="perch l">${bird('robin', { hold: 'note', mood: 'happy' })}</span>
+      <div class="paper" id="heroPaper"><canvas id="heroCanvas" aria-label="The word music written in cursive, one stroke per beat"></canvas>
+        <div class="hud"><span id="heroHud">Count-in</span><span class="row" style="gap:12px"><span class="metro-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="btn sm" type="button" data-act="hero-sound" id="heroSound">${IC.music} Hear the beat</button></span></div></div></div>
   </div></section>
 
-  <section class="band alt" id="video"><div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow">Watch</p><h2 class="big">See a FloWriter lesson in two minutes</h2></div></div>
+  <section class="band pop parch" id="video"><div class="wrap">
+    <div class="sec-c"><p class="eyebrow">Watch</p><h2 class="big">See a FloWriter lesson in two minutes</h2></div>
     ${videoBlock()}
   </div></section>
 
   <section class="band" id="how"><div class="wrap">
-    <div><p class="eyebrow">How a lesson works</p><h2 class="big">Watch it, play it, then show what you learned</h2></div>
+    <div class="sec-c"><p class="eyebrow">How a lesson works</p><h2 class="big">Watch it, play it, then show what you learned</h2></div>
     <div class="steps3">
-      <div class="step-card"><span class="n">1</span><h3>Watch the demo</h3><p>A pen writes the lesson to the music, one stroke per beat, with the direction of every stroke shown. Students can watch as many times as they like.</p></div>
-      <div class="step-card"><span class="n">2</span><h3>Practice with the music</h3><p>The music follows the student. If the pen lifts or wanders, the song waits for them. The help fades over repeated practice so the writing does not lean on it.</p></div>
-      <div class="step-card"><span class="n">3</span><h3>Take the test, once</h3><p>No music and no pacing. The student writes the lesson on their own, and every point of every stroke is graded for closeness to the line and direction.</p></div>
+      <div class="step-card"><div class="art">${bird('owl')}</div><span class="n">1</span><h3>Watch the demo</h3><p>A feather quill writes the lesson to the music, one stroke per beat, with the direction of every stroke shown. Students can watch as many times as they like.</p></div>
+      <div class="step-card"><div class="art">${bird('robin', { hold: 'note', mood: 'happy' })}</div><span class="n">2</span><h3>Practice with the music</h3><p>The music follows the student. If the pen lifts or wanders, the song waits for them. The help fades over repeated practice so the writing does not lean on it.</p></div>
+      <div class="step-card"><div class="art">${bird('penguin', { hold: 'star', mood: 'wink' })}</div><span class="n">3</span><h3>Take the test, once</h3><p>No music and no pacing. The student writes the lesson on their own, and every point of every stroke is graded for closeness to the line and direction.</p></div>
     </div>
   </div></section>
 
-  <section class="band alt" id="curriculum"><div class="wrap">
+  <section class="band pop leaf" id="curriculum"><span class="perch">${bird('toucan')}</span><div class="wrap">
     <div class="stat-row" style="align-items:start">
       <div><p class="eyebrow">A standard curriculum</p><h2 class="big">Built on Zaner-Bloser letterforms</h2></div>
       <p class="lead">Every letter is modeled on Zaner-Bloser cursive, the handwriting model used across many U.S. schools, and broken into the same named strokes teachers already use: undercurve, downcurve, overcurve, slant, loop and checkstroke. Thirteen lessons take students from their first undercurve to full sentences, and teachers can shape any lesson around their own class.</p>
@@ -68,7 +70,7 @@ route('', { bare: true }, () => {
   </div></section>
 
   <section class="band" id="why"><div class="wrap"><div class="stat-row">
-    <div><div class="stat-big">${esc(SITE.stat.value)}</div><p style="font-size:19px;font-weight:800;margin-top:6px;max-width:26ch">${esc(SITE.stat.label)}</p><p class="note" style="margin-top:8px">Source: <a href="${esc(SITE.stat.url)}" target="_blank" rel="noopener">${esc(SITE.stat.source)}</a></p></div>
+    <div><div class="stat-wrap"><div class="stat-big">${esc(SITE.stat.value)}</div>${bird('flamingo')}</div><p style="font-size:19px;font-weight:800;margin-top:6px;max-width:26ch">${esc(SITE.stat.label)}</p><p class="note" style="margin-top:8px">Source: <a href="${esc(SITE.stat.url)}" target="_blank" rel="noopener">${esc(SITE.stat.source)}</a></p></div>
     <div class="benefits">
       <div><h3>Fine motor control</h3><p>Tracing to a steady beat is direct practice in hand-eye coordination.</p></div>
       <div><h3>Memory and literacy</h3><p>Writing by hand connects movement with the brain’s reading and language networks.</p></div>
@@ -77,8 +79,8 @@ route('', { bare: true }, () => {
     </div>
   </div></div></section>
 
-  <section class="band blue"><div class="wrap">
-    <div><p class="eyebrow">For teachers</p><h2 class="big">Your class, your words, your music</h2></div>
+  <section class="band pop teal"><span class="perch">${bird('parrot')}</span><div class="wrap">
+    <div class="sec-c"><p class="eyebrow">For teachers</p><h2 class="big">Your class, your words, your music</h2></div>
     <div class="features">
       <div class="feature">${IC.pen}<h3>Write any lesson</h3><p>Type the words, start from the Zaner-Bloser sequence, or generate practice words from the letters your class knows.</p></div>
       <div class="feature">${IC.music}<h3>Pick the song and tempo</h3><p>Choose from a shared library of MP3s sorted by difficulty, or upload your own. The beat is detected for you.</p></div>
@@ -86,23 +88,35 @@ route('', { bare: true }, () => {
     </div>
   </div></section>
 
-  <section class="band alt" id="about"><div class="wrap">
-    <div><p class="eyebrow">About</p><h2 class="big">Why FloWriter exists</h2></div>
+  <section class="band pop parch" id="about"><div class="wrap">
+    <div class="sec-c"><p class="eyebrow">About</p><h2 class="big">Why FloWriter exists</h2></div>
     <div class="about-cols">${(SITE.about || []).map(p => `<p>${esc(p)}</p>`).join('')}</div>
   </div></section>
 
   ${team.length ? `<section class="band" id="team"><div class="wrap">
-    <div><p class="eyebrow">Team</p><h2 class="big">The people building FloWriter</h2></div>
+    <div class="sec-c"><p class="eyebrow">Team</p><h2 class="big">The people building FloWriter</h2></div>
     <div class="team-grid">${SITE.groupPhoto ? `<figure class="group-photo"><img src="${esc(SITE.groupPhoto)}" alt="${esc(SITE.groupPhotoAlt || '')}" loading="lazy">${SITE.groupPhotoCaption ? `<figcaption>${esc(SITE.groupPhotoCaption)}</figcaption>` : ''}</figure>` : ''}
     <div class="team">${team.map(m => `<div class="member"><div class="ph">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : esc(initials(m))}</div><div><h3>${esc(m.name)}</h3><div class="role">${esc(m.school || m.role || '')}</div>${m.major ? `<div class="major">${esc(m.major)}</div>` : ''}</div><p>${esc(m.bio)}</p>${m.linkedin ? `<a class="li" href="${esc(m.linkedin)}" target="_blank" rel="noopener">${IC.link} LinkedIn</a>` : ''}</div>`).join('')}</div></div>
   </div></section>` : '<span id="team"></span>'}
 
-  <section class="band alt" id="privacy"><div class="wrap" style="gap:16px">
-    <div class="row" style="gap:12px;color:var(--ok)">${IC.shield.replace('<svg', '<svg style="width:30px;height:30px"')}<h2 style="font-size:22px;color:var(--ink)">Student privacy in the pilot</h2></div>
+  <section class="band pop sun" id="privacy"><span class="perch">${bird('peacock')}</span><div class="wrap" style="gap:16px">
+    <div class="row" style="gap:12px">${IC.shield.replace('<svg', '<svg style="width:30px;height:30px"')}<h2 style="font-size:26px">Student privacy in the pilot</h2></div>
     <p class="lead" style="font-size:16px">Students join with a class code and a username. FloWriter does not ask students for an email address or a birth date. It stores a display name (first name and last initial), the class they joined, and their writing attempts, and only their teacher can see their work. Teachers confirm their school authorizes classroom use before creating a class.</p>
   </div></section>
   ${siteFooter()}`;
-}, () => { inkIntro(); heroAnimation(); paintFamilies(); });
+}, () => { inkIntro(); heroAnimation(); paintFamilies(); revealOnScroll(); });
+
+// Scroll reveals, in the spirit of the scroll intro: panels and birds pop in as they come on screen,
+// and an ink blot splashes down on each side of every section title.
+function revealOnScroll(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const inks = ['--pink', '--sun', '--sky', '--grape', '--tang', '--leaf', '--red'], cs = getComputedStyle(document.documentElement), ink = i => cs.getPropertyValue(inks[i % inks.length]).trim();
+  $$('.band .sec-c').forEach((h, i) => h.insertAdjacentHTML('beforeend', inkBlot(ink(i), i + 3, 'l') + inkBlot(ink(i + 3), i + 11, 'r')));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' }); // once its top is a tenth of the way up the screen
+  $$('.sec-c, .video, .step-card, .family, .stat-wrap, .benefits>div, .feature, .about-cols p, .group-photo, .member, .band>.perch, .wire .bird').forEach(el => {
+    el.classList.add('rv'); el.style.setProperty('--i', [...el.parentNode.children].indexOf(el)); io.observe(el); }); // --i staggers siblings
+  cleanup.push(() => io.disconnect());
+}
 
 // The scroll intro: ink blots splash onto the page as you scroll, then fly into the strokes of "FloWriter".
 // Everything is a function of scroll progress p (0 at the top of the section, 1 when it ends), so scrolling back rewinds it.
@@ -113,21 +127,22 @@ function inkIntro(){
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9; flat.forEach(([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
   const r = rng(7), N = 130, A = .42, FLY = .3, DUR = .14; // splash until A; blot i flies from A + FLY*i/N for DUR
   const blots = Array.from({ length: N }, (_, i) => ({ sx: .05 + r() * .9, sy: .14 + r() * .74, R: .5 + r() * 1.1, at: -.03 + r() * (A - .08),
-    target: Math.round((i + .5) / N * (flat.length - 1)), tone: r() < .14 ? 'red' : r() < .2 ? 'teal' : 'ink',
+    target: Math.round((i + .5) / N * (flat.length - 1)), tone: r() < .35 ? 'ink' : ['red', 'teal', 'sun', 'sky', 'leaf', 'grape', 'pink'][Math.floor(r() * 7)],
     shape: Array.from({ length: 10 }, () => .8 + r() * .4), drops: Array.from({ length: 2 + Math.floor(r() * 4) }, () => ({ a: r() * 6.283, d: 1.3 + r() * 1.4, s: .1 + r() * .22 })) }));
   const k01 = v => Math.max(0, Math.min(1, v)), ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
   const back = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; // overshoot: the splat
   const blob = (g, x, y, rad, shape) => { // a lumpy circle: a smooth curve through the midpoints of uneven vertices
     const P = shape.map((m, j) => { const a = j / shape.length * 6.283; return [x + Math.cos(a) * rad * m, y + Math.sin(a) * rad * m]; }), M = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    g.beginPath(); g.moveTo(...M(P[P.length - 1], P[0])); P.forEach((p, j) => g.quadraticCurveTo(p[0], p[1], ...M(p, P[(j + 1) % P.length]))); g.fill(); };
+    g.beginPath(); g.moveTo(...M(P[P.length - 1], P[0])); P.forEach((p, j) => g.quadraticCurveTo(p[0], p[1], ...M(p, P[(j + 1) % P.length]))); g.fill(); g.stroke(); };
   let raf = 0;
   const draw = () => {
     raf = 0;
     const w = c.clientWidth, h = c.clientHeight, dpr = window.devicePixelRatio || 1; if (!w || !h) return;
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(), col = { ink: v('--ink'), red: v('--red'), teal: v('--blue') };
+    const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(), col = { ink: v('--ink'), red: v('--red'), teal: v('--blue'), sun: v('--sun'), sky: v('--sky'), leaf: v('--leaf'), grape: v('--grape'), pink: v('--pink') };
     const p = reduce ? 1 : k01(-sec.getBoundingClientRect().top / Math.max(1, sec.offsetHeight - h));
+    sec.style.setProperty('--p', p.toFixed(3)); // the intro's clouds part to the sides as p grows (CSS)
     const xh = Math.min(w * .84 / (maxX - minX), h * .19), ox = (w - (maxX - minX) * xh) / 2 - minX * xh, mid = (minY + maxY) / 2;
     const X = u => ox + u * xh, Y = y => h * .5 + (mid - y) * xh, sw = Math.max(3, xh * .12), bs = Math.min(w, h) * .03;
     // handwriting guide lines fade in as the blots start to gather
@@ -138,6 +153,7 @@ function inkIntro(){
     g.strokeStyle = col.ink; g.lineWidth = sw; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
     for (let i = 0; i <= upto && i < flat.length; i++) { const [x, y, si] = flat[i]; i && flat[i - 1][2] === si ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); }
     g.stroke();
+    g.strokeStyle = v('--outline'); g.lineWidth = 2.5; // sticker outline on each blot
     blots.forEach((b, i) => {
       const a = k01((p - b.at) / .05); if (a <= 0) return;
       const f = k01((p - A - FLY * i / N) / DUR); if (f >= 1) return; // landed: it is part of the line now
@@ -198,6 +214,7 @@ function heroAnimation(){
       const f = Math.max(0, Math.min(1, beat - b0)); if (f <= 0) { if (beat > b0 - 1 && beat < b0 && i && s.lift) hud = `Lift your pen · dot the <b>${s.ch}</b>`; return; }
       g.strokeStyle = f < 1 ? v('--blue') : v('--ink'); g.lineWidth = f < 1 ? 5 : 3.6; path(s.pts, f); g.stroke();
       if (f < 1) { const p = s.pts[Math.round(f * (s.pts.length - 1))]; g.fillStyle = v('--blue'); g.globalAlpha = .22; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 14, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 6.5, 0, 7); g.fill();
+        drawQuill(g, X(p[0]), Y(p[1]), v('--pink'), 1.15); // the pen is a feather quill
         hud = `Beat <b>${Math.floor(beat) - 3}</b> · <b>${esc(s.ch)}</b> · ${esc(s.name)}`; }
     });
     const hudEl = $('#heroHud'); if (hudEl) hudEl.innerHTML = hud;
@@ -222,7 +239,7 @@ function heroTick(){ if (heroAudio) { heroAudio.beat = 0; } }
 function stopHeroSound(){ if (!heroAudio) return; clearInterval(heroAudio.timer); try { heroAudio.ctx.close(); } catch (e) {} heroAudio = null; const b = $('#heroSound'); if (b) b.innerHTML = `${IC.music} Hear the beat`; }
 
 // ---------------------------------------------------------------- log in
-route('login', { bare: true, guest: true, title: 'Log in' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="login" novalidate>
+route('login', { bare: true, guest: true, title: 'Log in' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="login" novalidate><span class="peek">${bird('owl')}</span>
   <h1>Log in</h1>${state.flash ? `<p class="banner blue" style="padding:10px 14px">${esc(state.flash)}</p>` : ''}<p class="muted">Students: type your username, or scan your login card with the tablet’s camera. Teachers: use your email.</p>
   <div class="field"><label for="liId">Username or email</label><input class="input" id="liId" name="id" autocomplete="username" autocapitalize="off" required></div>
   <div class="field"><label for="liPw">Password</label><input class="input" id="liPw" name="password" type="password" autocomplete="current-password" required></div>
@@ -235,7 +252,7 @@ route('login', { bare: true, guest: true, title: 'Log in' }, () => `${siteHeader
       .map(([u, p, n, r]) => `<button type="button" data-act="quick-login" data-u="${u}" data-p="${p}"><span>${n} <span class="muted">· ${r}</span></span><span class="mono note">${u}</span></button>`).join('')}</div>` : ''}
 </form></div>`);
 // ---------------------------------------------------------------- teacher password reset
-route('forgot', { bare: true, title: 'Reset your password' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="forgot" novalidate>
+route('forgot', { bare: true, title: 'Reset your password' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="forgot" novalidate><span class="peek">${bird('penguin')}</span>
   <h1>Reset your password</h1><p class="muted">Type the email you signed up with. We’ll send a link to choose a new password.</p>
   <div class="field"><label for="fgEmail">Email</label><input class="input" id="fgEmail" name="email" type="email" autocomplete="email" required></div>
   <p class="form-error" role="alert"></p><button class="btn primary lg" type="submit">Send the reset link</button>
@@ -277,7 +294,7 @@ route('privacy', { bare: true, title: 'Student privacy' }, () => `${siteHeader()
 ACT['quick-login'] = async t => { const f = $('form[data-form="login"]'); f.id.value = t.dataset.u; f.password.value = t.dataset.p; submitForm('login', f); };
 
 // ---------------------------------------------------------------- teacher sign-up
-route('signup', { bare: true, guest: true, title: 'Start a class' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="signup" novalidate>
+route('signup', { bare: true, guest: true, title: 'Start a class' }, () => `${siteHeader()}<div class="auth"><form class="auth-card" data-form="signup" novalidate><span class="peek">${bird('jay', { hold: 'quill' })}</span>
   <h1>Start a class</h1><p class="muted">Create a teacher account. Your first class and its join code are made for you.</p>
   <div class="field"><label for="suName">Your name, as students say it</label><input class="input" id="suName" name="name" placeholder="Ms. Rivera" required></div>
   <div class="field"><label for="suSchool">School</label><input class="input" id="suSchool" name="school" placeholder="Bayou Elementary"></div>
@@ -295,14 +312,14 @@ route('join', { bare: true, title: 'Join a class' }, q => {
   const J = state.join; const qc = (q.get('code') || '').toUpperCase();
   if (qc && qc !== J.code) { J.code = qc; J.cls = null; J.done = null; setTimeout(() => lookupJoin(qc), 0); }
   if (state.user && !J.done) return `${siteHeader()}<div class="auth"><div class="auth-card"><h1>You’re logged in</h1><p class="muted">You’re logged in as <b>${esc(state.user.name)}</b>. Log out first to make a new student account.</p><div class="row"><a class="btn primary" href="#/${home(state.user)}">Go to FloWriter</a><button class="btn" type="button" data-act="logout">Log out</button></div></div></div>`;
-  if (J.done) return `${siteHeader()}<div class="auth"><div class="auth-card"><p class="eyebrow">You’re in!</p><h1>Welcome to ${esc(J.done.cls)}</h1><p class="muted">Write these down or show them to your teacher. You need them to log in next time.</p>
+  if (J.done) return `${siteHeader()}<div class="auth"><div class="auth-card"><span class="peek">${bird('parrot', { hold: 'star', mood: 'happy' })}</span><p class="eyebrow">You’re in!</p><h1>Welcome to ${esc(J.done.cls)}</h1><p class="muted">Write these down or show them to your teacher. You need them to log in next time.</p>
     <dl class="creds"><dt>Username</dt><dd>${esc(J.done.username)}</dd><dt>Password</dt><dd>${esc(J.done.password)}</dd></dl>
     <button class="btn primary lg" type="button" data-act="nav" data-to="home">Go to my lessons</button></div></div>`;
-  if (!J.cls) return `${siteHeader()}<div class="auth"><form class="auth-card" data-form="join-code" novalidate><h1>Join your class</h1><p class="muted">Type the 6-letter code from your teacher.</p>
+  if (!J.cls) return `${siteHeader()}<div class="auth"><form class="auth-card" data-form="join-code" novalidate><span class="peek">${bird('chick')}</span><h1>Join your class</h1><p class="muted">Type the 6-letter code from your teacher.</p>
     <div class="field"><label for="jcCode">Class code</label><input class="input mono" id="jcCode" name="code" value="${esc(J.code)}" maxlength="6" autocomplete="off" autocapitalize="characters" style="font-size:24px;letter-spacing:.2em;text-transform:uppercase" required></div>
     <p class="form-error" role="alert" id="jcErr"></p><button class="btn primary lg" type="submit">Find my class</button>
     ${api.demo ? '<p class="note">Demo class code: <span class="mono">MURRY2</span></p>' : ''}</form></div>`;
-  return `${siteHeader()}<div class="auth"><form class="auth-card" data-form="join" novalidate>
+  return `${siteHeader()}<div class="auth"><form class="auth-card" data-form="join" novalidate><span class="peek">${bird('chick', { mood: 'happy' })}</span>
     <p class="eyebrow">Class code ${esc(J.code)}</p><h1>Join ${esc(J.cls.name)}</h1><p class="muted">with ${esc(J.cls.teacher)}</p>
     <div class="two"><div class="field"><label for="jnFirst">First name</label><input class="input" id="jnFirst" name="first" autocomplete="off" required></div>
       <div class="field"><label for="jnLast">Last name, first letter</label><input class="input" id="jnLast" name="last" maxlength="1" autocomplete="off" style="text-transform:uppercase"></div></div>
