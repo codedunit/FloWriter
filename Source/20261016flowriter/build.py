@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from assemble import engine_html
 
 JS = ['letters.js', 'cursive.js', 'curriculum.js', 'site.js', 'data.js', 'music.js', 'backend.js',
-      'app-core.js', 'app-public.js', 'app-teacher.js', 'app-student.js', 'app-boot.js']
+      'birds.js', 'app-core.js', 'app-public.js', 'app-teacher.js', 'app-student.js', 'app-boot.js']
 
 def js_str(text):
     return json.dumps(text, ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\!--')
